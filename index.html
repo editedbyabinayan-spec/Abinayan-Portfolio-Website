@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abinayan Selvaraj | Video Editor</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769977796/Favicon_pv3dsf.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Bebas Neue for headers, Inter for body -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-orange: #FF4D00;
+            --color-bg: #0D0D0D;
+            --color-surface: #161616;
+            --color-text: #FFFFFF;
+            --color-text-dim: #888888;
+        }
+
+        body {
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- ENHANCED SUBTLE ANIMATED GRAIN --- */
+        .grain-container {
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.03; 
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            animation: grain 0.8s steps(10) infinite;
+        }
+
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-2%, -5%); }
+            30% { transform: translate(2%, -8%); }
+            50% { transform: translate(5%, 4%); }
+            70% { transform: translate(-4%, 2%); }
+            90% { transform: translate(1%, 6%); }
+        }
+
+        /* --- TIMELINE BACKGROUND ANIMATION --- */
+        .timeline-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.12; 
+            overflow: hidden;
+        }
+
+        .keyframe {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--color-orange);
+            transform: rotate(45deg);
+            top: -2px;
+            box-shadow: 0 0 8px var(--color-orange);
+            animation: kfFloat 10s linear infinite;
+        }
+
+        @keyframes kfFloat {
+            0% { transform: translateX(0) rotate(45deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateX(100px) rotate(405deg); opacity: 0; }
+        }
+
+        /* --- MOUSE GLOW --- */
+        #mouse-glow {
+            position: fixed;
+            top: 0; left: 0;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255, 77, 0, 0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+        }
+
+        .font-heading {
+            font-family: 'Bebas Neue', cursive;
+            line-height: 0.85;
+            letter-spacing: -0.01em;
+        }
+
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1.5px white;
+        }
+
+        /* Entrance Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .bg-orange { background-color: var(--color-orange); }
+        .text-orange { color: var(--color-orange); }
+        .border-orange { border-color: var(--color-orange); }
+
+        /* Marquee Tickers */
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .marquee-content {
+            display: flex;
+            width: fit-content;
+            animation: marquee 20s linear infinite; 
+        }
+        .marquee-tools {
+            animation: marquee 15s linear infinite;
+        }
+        
+        /* Draggable Marquee Override */
+        .draggable-marquee {
+            cursor: grab;
+            user-select: none;
+            overflow: hidden;
+            display: flex;
+            width: 100%;
+        }
+        .draggable-marquee:active {
+            cursor: grabbing;
+        }
+        .draggable-marquee .marquee-content {
+            animation-play-state: running;
+        }
+        .draggable-marquee.dragging .marquee-content {
+            animation: none !important;
+        }
+
+        /* Project Ticker Specifics */
+        .work-ticker-item {
+            flex-shrink: 0;
+            width: 500px;
+            margin-right: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+        .work-ticker-item:hover {
+            border-color: var(--color-orange);
+            transform: scale(0.98);
+        }
+
+        /* Bento Grid */
+        .service-bento-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .service-bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1024px) {
+            .service-bento-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        .service-card {
+            background: var(--color-surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 2.5rem;
+            padding: 3rem 2rem;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 240px;
+            cursor: pointer;
+        }
+
+        .service-card:hover {
+            border-color: var(--color-orange);
+            transform: translateY(-5px);
+            background: #1a1a1a;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .service-card h3 { transition: color 0.3s ease; }
+        .service-card:hover h3 { color: var(--color-orange); }
+
+        .funky-sticker {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            background-color: var(--color-orange);
+            color: white;
+            font-family: 'Bebas Neue', cursive;
+            padding: 4px 15px;
+            border-radius: 8px;
+            font-size: 1.25rem;
+            transform: rotate(-5deg);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+            pointer-events: none;
+        }
+
+        .service-card:hover .funky-sticker {
+            transform: rotate(0deg) scale(1.1);
+            background-color: white;
+            color: var(--color-orange);
+            box-shadow: 0px 0px 20px var(--color-orange);
+        }
+
+        /* Testimonial Card */
+        .testimonial-card {
+            flex-shrink: 0;
+            width: 480px;
+            margin-right: 2.5rem;
+            background: white;
+            color: black;
+            padding: 3.5rem;
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none; 
+        }
+
+        /* Magnet Button */
+        .btn-magnet { transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
+
+        /* Hero Image Tilt */
+        #hero-card-container { perspective: 1000px; }
+        #hero-card { transition: transform 0.1s ease-out; transform-style: preserve-3d; }
+
+        .insta-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+        }
+
+        /* Badge Animation */
+        @keyframes infinityRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .badge-rotate {
+            animation: infinityRotate 60s linear infinite;
+        }
+
+        /* Benefit Cards */
+        .benefit-card {
+            background: var(--color-bg);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2.5rem;
+            color: white;
+            height: 100%;
+        }
+        .benefit-card:hover {
+            transform: translateY(-8px);
+            background: #ffffff;
+            color: #000000;
+            border-color: #000;
+        }
+        .benefit-card:hover .text-dim { color: #333; }
+        .benefit-card:hover .symbol-svg { stroke: var(--color-orange); fill: var(--color-orange); }
+
+        /* --- FEEDBACK SCATTER STACK --- */
+        .feedback-container {
+            position: relative;
+            height: 650px;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+        }
+
+        .feedback-pile {
+            position: relative;
+            width: 320px;
+            height: 450px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .feedback-card-scatter {
+            position: absolute;
+            inset: 0;
+            background: #000;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2rem;
+            overflow: hidden;
+            transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 4 / 5;
+        }
+
+        .feedback-card-scatter::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .feedback-card-scatter img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-1 { transform: rotate(-8deg) translate(-15px, 12px); z-index: 4; }
+        .card-2 { transform: rotate(6deg) translate(18px, -8px); z-index: 3; }
+        .card-3 { transform: rotate(-3deg) translate(8px, 20px); z-index: 2; }
+        .card-4 { transform: rotate(11deg) translate(-25px, -15px); z-index: 1; }
+
+        .feedback-container.active .card-1 { transform: translate(-450px, -20px) rotate(-2deg); }
+        .feedback-container.active .card-2 { transform: translate(-150px, 30px) rotate(1deg); }
+        .feedback-container.active .card-3 { transform: translate(150px, -30px) rotate(-1.5deg); }
+        .feedback-container.active .card-4 { transform: translate(450px, 20px) rotate(2.5deg); }
+
+        @media (max-width: 1024px) {
+            .feedback-container { height: 1350px; }
+            .feedback-container.active .card-1 { transform: translate(0, -480px) rotate(-2deg); }
+            .feedback-container.active .card-2 { transform: translate(0, -160px) rotate(1deg); }
+            .feedback-container.active .card-3 { transform: translate(0, 160px) rotate(-1.5deg); }
+            .feedback-container.active .card-4 { transform: translate(0, 480px) rotate(2.5deg); }
+        }
+
+        .symbol-svg { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="relative">
+
+    <div class="grain-container"></div>
+    <div id="mouse-glow"></div>
+    
+    <!-- TIMELINE ANIMATION LAYER -->
+    <div class="timeline-bg">
+        <div class="keyframe" style="top: 20%; left: 15%; animation-delay: 0s;"></div>
+        <div class="keyframe" style="top: 40%; left: 45%; animation-delay: 2s;"></div>
+        <div class="keyframe" style="top: 60%; left: 30%; animation-delay: 0.5s;"></div>
+        <div class="keyframe" style="top: 80%; left: 70%; animation-delay: 3s;"></div>
+    </div>
+
+    <!-- Header Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 p-6 flex justify-between items-center pointer-events-none">
+        <div class="bg-surface/90 backdrop-blur-xl border border-white/10 rounded-full px-5 py-2.5 flex items-center gap-3 pointer-events-auto shadow-2xl">
+            <span class="text-[10px] md:text-xs font-black uppercase tracking-tighter whitespace-nowrap">ABINAYAN | Your editor is here <span class="text-green-500 ml-1">🟢</span></span>
+        </div>
+        
+        <div class="flex gap-3 pointer-events-auto items-center">
+            <a href="https://www.linkedin.com/in/abinayan1406/" target="_blank" class="btn-magnet bg-surface border border-white/10 text-white px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest hover:bg-orange transition-all">LinkedIn</a>
+            <a href="mailto:abiedits09@gmail.com?subject=Project Inquiry" target="_blank" class="btn-magnet bg-surface border border-white/10 text-white px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-widest hover:bg-orange transition-all">Email Me</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-20 mb-32 relative z-10">
+        <span class="text-orange font-black tracking-[0.5em] uppercase text-xs md:text-sm mb-8 reveal">VIDEOS THAT DON'T GET SKIPPED</span>
+        
+        <h1 class="font-heading text-[18vw] md:text-[13rem] uppercase leading-[0.75] mb-10 select-none reveal">
+            ABINAYAN<br><span class="text-outline">SELVARAJ</span>
+        </h1>
+
+        <div id="hero-card-container" class="relative group my-6 reveal">
+            <div id="hero-card" class="relative w-72 md:w-96 aspect-[3/4] rounded-[3.5rem] overflow-hidden border-4 border-white/5 shadow-2xl transition-all duration-700 group-hover:scale-[1.03]">
+                <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1770016982/WhatsApp_Image_2026-02-02_at_12.13.26_y1iisc.jpg" class="w-full h-full object-cover transition-all duration-1000" alt="Abinayan">
+            </div>
+            
+            <div class="absolute -bottom-16 -right-16 w-64 h-64 z-30 badge-rotate group-hover:scale-110 transition-transform duration-700 pointer-events-none">
+                <img 
+                    src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769978789/Abinayan_hbtwlf.png" 
+                    alt="Edits That Stay Badge" 
+                    class="w-full h-full object-contain drop-shadow-[0_10px_30px_rgba(255,77,0,0.3)]"
+                >
+            </div>
+        </div>
+
+        <p class="mt-20 text-dim max-w-3xl text-xl md:text-3xl font-medium leading-relaxed px-4 reveal">
+            I edit videos that make people stop scrolling and start watching. From 15-second reels to hour-long episodes, if it needs to keep eyes glued to the screen, <span class="bg-orange text-white px-4 py-1.5 rounded-xl font-black inline-block transform -rotate-1 skew-x-2 shadow-2xl hover:scale-110 transition-transform cursor-default">I'M YOUR GUY.</span>
+        </p>
+
+        <div class="flex flex-col md:flex-row gap-8 mt-16 reveal">
+            <a href="mailto:abiedits09@gmail.com?subject=New Project" target="_blank" class="btn-magnet bg-orange text-white font-black px-16 py-6 rounded-full uppercase tracking-tighter text-2xl hover:scale-105 transition-all shadow-2xl">
+                Start Your Project
+            </a>
+            <a href="#featured-work" class="btn-magnet border-2 border-white/20 text-white font-black px-16 py-6 rounded-full uppercase tracking-[0.4em] text-2xl hover:border-orange hover:text-orange transition-all">
+                See What's Possible
+            </a>
+        </div>
+    </section>
+
+    <!-- Tool Marquee -->
+    <div class="bg-orange py-10 overflow-hidden border-y-[6px] border-black mb-48 marquee-container relative z-10">
+        <div class="marquee-tools marquee-content gap-24 text-white font-heading text-6xl uppercase items-center">
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>Adobe Premiere Pro</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>After Effects</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>Avid Media Composer</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>Motion Graphics</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>Wedding Films</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>Color Grading</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <!-- Repeat -->
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>Adobe Premiere Pro</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+            <div class="flex-shrink-0 flex items-center justify-center gap-12 text-center"><span>After Effects</span> <span class="text-black opacity-30 italic text-center">✦</span></div>
+        </div>
+    </div>
+
+    <!-- WHAT I DO Section -->
+    <section id="services" class="max-w-7xl mx-auto px-6 mb-56 relative z-10">
+        <h2 class="font-heading text-8xl md:text-[11rem] mb-20 uppercase tracking-tighter text-white text-center reveal">WHAT I DO</h2>
+        <div class="service-bento-grid reveal">
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">01. Reels That Stop The Scroll</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">02. Documentary-Style Stories</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">03. Brand Videos That Work</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">04. Podcast Edits That Keep Attention</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">05. Captions & Sound That Pop</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">06. Motion Graphics & Animations</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">07. Color Grading That Sets The Mood</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">08. Audio Cleanup & Sound Design</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">09. Music Videos That Match The Energy</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+            <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="service-card group lg:col-start-2">
+                <h3 class="font-heading text-4xl md:text-5xl text-white uppercase">10. Wedding Films Worth Rewatching</h3>
+                <div class="funky-sticker">CLICK</div>
+            </a>
+        </div>
+    </section>
+
+    <!-- PROCESS Section -->
+    <section class="bg-orange py-32 mb-56 relative z-10 overflow-hidden text-center">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="font-heading text-7xl md:text-[9rem] mb-24 uppercase text-black reveal">WHAT WORKING WITH ME ACTUALLY LOOKS LIKE</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+                <div class="benefit-card p-12 flex flex-col items-center border-black/10">
+                    <div class="mb-6"><svg class="symbol-svg w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+                    <h4 class="text-2xl font-black uppercase mb-3 tracking-tighter">Fast Turnaround</h4>
+                    <p class="text-dim text-lg leading-snug">I hit deadlines. Every single time. No excuses, no delays. Just your video when I said you'd get it.</p>
+                </div>
+                <div class="benefit-card p-12 flex flex-col items-center border-black/10">
+                    <div class="mb-6"><svg class="symbol-svg w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.12 15.88A9 9 0 1 1 15.88 5.88M16 11l4-4-4-4"/></svg></div>
+                    <h4 class="text-2xl font-black uppercase mb-3 tracking-tighter">Unlimited Revisions</h4>
+                    <p class="text-dim text-lg leading-snug">We don't stop until you're completely happy. Not just satisfied. Happy.</p>
+                </div>
+                <div class="benefit-card p-12 flex flex-col items-center border-black/10">
+                    <div class="mb-6"><svg class="symbol-svg w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9l4-6z"/><path d="M11 3v18"/><path d="M5 9h14"/></svg></div>
+                    <h4 class="text-2xl font-black uppercase mb-3 tracking-tighter">Professional Quality</h4>
+                    <p class="text-dim text-lg leading-snug">Industry-standard editing that makes you look incredible. Clean cuts and cinematic polish!</p>
+                </div>
+                <div class="benefit-card p-12 flex flex-col items-center border-black/10">
+                    <div class="mb-6"><svg class="symbol-svg w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                    <h4 class="text-2xl font-black uppercase mb-3 tracking-tighter">Clear Communication</h4>
+                    <p class="text-dim text-lg leading-snug">Updates, responses, transparency—always. No ghosting, ever.</p>
+                </div>
+                <div class="benefit-card p-12 flex flex-col items-center border-black/10">
+                    <div class="mb-6"><svg class="symbol-svg w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+                    <h4 class="text-2xl font-black uppercase mb-3 tracking-tighter">Heavy Dose of Creativity</h4>
+                    <p class="text-dim text-lg leading-snug">I bring ideas. Every frame gets a unique touch that makes your content stand out.</p>
+                </div>
+                <div class="benefit-card p-12 flex flex-col items-center border-black/10">
+                    <div class="mb-6"><svg class="symbol-svg w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="#FF4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></div>
+                    <h4 class="text-2xl font-black uppercase mb-3 tracking-tighter">Perfect Delivery & Backups</h4>
+                    <p class="text-dim text-lg leading-snug">Files delivered in the format you want, with secure backups so nothing gets lost.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WORK Section -->
+    <section id="featured-work" class="mb-56 relative z-10 overflow-hidden">
+        <h2 class="font-heading text-8xl md:text-[11rem] uppercase tracking-tighter text-white text-center mb-16 reveal">WORK THAT SPEAKS FOR ITSELF</h2>
+        <div class="marquee-container flex">
+            <div class="marquee-content">
+                <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="work-ticker-item group aspect-video">
+                    <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769976386/Insta_reels_kso3we.png" class="w-full h-full object-cover" alt="Insta Reels">
+                </a>
+                <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="work-ticker-item group aspect-video">
+                    <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769976315/Doc_ssqgqd.png" class="w-full h-full object-cover" alt="Documentary Edits">
+                </a>
+                <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="work-ticker-item group aspect-video">
+                    <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769976296/Persoanl_Branding_bkaxzm.png" class="w-full h-full object-cover" alt="Personal Branding">
+                </a>
+                <a href="https://drive.google.com/drive/u/0/folders/1GXt1FvF3Wy5wm1BwzxuiqNNACiO2w0Du" target="_blank" class="work-ticker-item group aspect-video">
+                    <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769976292/Podcasts_ahz4hk.png" class="w-full h-full object-cover" alt="Podcasts">
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- METRICS & FEEDBACK Section -->
+    <section class="max-w-7xl mx-auto px-6 mb-56 text-center relative z-10">
+        <h2 class="font-heading text-8xl md:text-[11rem] uppercase tracking-tighter mb-24 reveal text-center">WHAT HAPPENS WHEN YOU HIRE ME</h2>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-24">
+            <div class="insta-card relative aspect-[9/16] rounded-[3rem] border-2 border-white/5 overflow-hidden group reveal">
+                <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769977789/Yudi_Blur_ksxnth.jpg" class="absolute inset-0 w-full h-full object-cover transition-all duration-1000 group-hover:scale-110" alt="113K Views">
+                <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end text-left"><p class="font-heading text-6xl text-white leading-none">113K</p><p class="text-xs font-black uppercase opacity-60">Views</p></div>
+            </div>
+            <div class="insta-card relative aspect-[9/16] rounded-[3rem] border-2 border-white/5 overflow-hidden group lg:mt-20 reveal">
+                <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769977787/Sound_blur_2_locpjc.jpg" class="absolute inset-0 w-full h-full object-cover transition-all duration-1000 group-hover:scale-110" alt="266K Views">
+                <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end text-left"><p class="font-heading text-6xl text-white leading-none">266K</p><p class="text-xs font-black uppercase opacity-60">Views</p></div>
+            </div>
+            <div class="insta-card relative aspect-[9/16] rounded-[3rem] border-2 border-white/5 overflow-hidden group reveal">
+                <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769977788/Sound_Blur_i20jwe.jpg" class="absolute inset-0 w-full h-full object-cover transition-all duration-1000 group-hover:scale-110" alt="2.1M Views">
+                <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end text-left"><p class="font-heading text-6xl text-white leading-none">2.1M</p><p class="text-xs font-black uppercase opacity-60">Views</p></div>
+            </div>
+            <div class="insta-card relative aspect-[9/16] rounded-[3rem] border-2 border-white/5 overflow-hidden group lg:mt-20 reveal">
+                <img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1769977788/Yudi_3_q2vkrf.jpg" class="absolute inset-0 w-full h-full object-cover transition-all duration-1000 group-hover:scale-110" alt="114K Views">
+                <div class="absolute inset-0 z-10 p-8 flex flex-col justify-end text-left"><p class="font-heading text-6xl text-white mb-2 leading-none">114K</p><p class="text-xs font-black uppercase opacity-60">Views</p></div>
+            </div>
+        </div>
+        <div id="feedback-trigger" class="feedback-container">
+            <div class="feedback-pile">
+                <div class="feedback-card-scatter card-1"><img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1770001303/F1_trp4uf.png" alt="Feedback 1"></div>
+                <div class="feedback-card-scatter card-2"><img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1770001300/F4_ixpr0g.png" alt="Feedback 2"></div>
+                <div class="feedback-card-scatter card-3"><img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1770001300/F3_b6thvi.png" alt="Feedback 3"></div>
+                <div class="feedback-card-scatter card-4"><img src="https://res.cloudinary.com/dkqlmjsg2/image/upload/v1770001474/Faah_Feedback_wgpffw.png" alt="Feedback 4"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- JOURNEY Section -->
+    <section id="career" class="max-w-6xl mx-auto px-6 mb-56 relative z-10">
+        <div class="grid lg:grid-cols-2 gap-24 items-start">
+            <div class="reveal">
+                <h2 class="font-heading text-8xl md:text-9xl mb-16 uppercase leading-none">MY EDITING JOURNEY</h2>
+                <div class="space-y-20">
+                    <div class="relative pl-12 border-l-4 border-orange">
+                        <span class="text-orange font-black text-xs uppercase mb-4 block">Video Editor @ The Infinity Canvas</span>
+                        <h4 class="text-4xl font-black mb-4 tracking-tighter">Editing Lead</h4>
+                        <p class="text-xl text-dim leading-relaxed">I edit for global creators who need videos that perform. Reels, YouTube, podcasts. Every format, every deadline, every time. The standard is simple: it has to work, and it has to work fast.</p>
+                    </div>
+                    <div class="relative pl-12 border-l-4 border-orange">
+                        <span class="text-orange font-black text-xs uppercase mb-4 block">Edited by Abinayan</span>
+                        <h4 class="text-4xl font-black mb-4 tracking-tighter">Video Editor</h4>
+                        <p class="text-xl text-dim leading-relaxed">Wedding films. Music videos. Documentaries. Reels. Podcasts. I've edited every format that exists on the internet. If it moves and needs to look good, I've done it.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="space-y-10 lg:sticky lg:top-40 reveal">
+                <div class="bg-surface p-14 rounded-[3.5rem] border border-white/10 relative overflow-hidden group shadow-2xl text-center">
+                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-orange opacity-10 blur-[80px] rounded-full group-hover:scale-150 transition-transform duration-1000"></div>
+                    <a href="https://docs.google.com/document/d/1aiKE2aJAZk_L12oSI6IUmOHf7ja8Hux3ZOEjnkvUTRA/edit?tab=t.0" target="_blank" class="btn-magnet inline-block bg-white text-black font-black px-12 py-5 rounded-full uppercase text-xl hover:bg-orange hover:text-white transition-all shadow-xl">See My Resume</a>
+                </div>
+                <div class="bg-orange p-14 rounded-[3.5rem] text-white shadow-[0_30px_60px_rgba(255,77,0,0.3)] text-center">
+                    <h3 class="font-heading text-6xl mb-6 leading-none uppercase text-black">LET'S MAKE IT HAPPEN</h3>
+                    <a href="mailto:abiedits09@gmail.com?subject=Project Quote" target="_blank" class="btn-magnet inline-block bg-black text-white font-black px-12 py-5 rounded-full uppercase text-lg hover:bg-white hover:text-black transition-all shadow-xl">Get A Quote</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS Section -->
+    <section class="py-40 bg-orange text-white overflow-hidden relative z-10">
+        <div class="px-6 mb-24 max-w-6xl mx-auto relative z-10 text-center reveal">
+            <h2 class="font-heading text-9xl md:text-[13rem] uppercase tracking-tighter leading-[0.75] text-black">WHAT IT'S REALLY LIKE TO WORK WITH ME</h2>
+        </div>
+        <div id="testimonial-marquee" class="draggable-marquee flex relative z-10 mb-32">
+            <div class="marquee-content gap-10">
+                <!-- 1. Prakash -->
+                <div class="testimonial-card block group">
+                    <div class="text-orange text-4xl mb-6">★★★★★</div>
+                    <p class="text-xl font-black italic mb-8 leading-snug">"Abinayan's skill level as a video editor is on a completely different level. From a technical and creative standpoint, he's one of the best editors I've worked with"</p>
+                    <div class="flex flex-col">
+                        <p class="font-black text-xs uppercase tracking-widest text-orange">— Prakash Raj S</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-dim mt-1">Senior Video Editor</p>
+                        <p class="text-[9px] font-medium uppercase tracking-tighter text-dim opacity-60">The Infinity Canvas</p>
+                    </div>
+                </div>
+                <!-- 2. Hephzibah -->
+                <div class="testimonial-card block group">
+                    <div class="text-orange text-4xl mb-6">★★★★★</div>
+                    <p class="text-xl font-black italic mb-8 leading-snug">"He quickly understands and edits exactly in the style required. Whenever a video crossed 500K or even 1M views, we'd know it was edited by Abhinayan"</p>
+                    <div class="flex flex-col">
+                        <p class="font-black text-xs uppercase tracking-widest text-orange">— Hephzibah Edwin</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-dim mt-1">Agency Owner</p>
+                        <p class="text-[9px] font-medium uppercase tracking-tighter text-dim opacity-60">Chennai's go-to Social Media Marketing Genius</p>
+                    </div>
+                </div>
+                <!-- 3. Vinay -->
+                <div class="testimonial-card block group">
+                    <div class="text-orange text-4xl mb-6">★★★★★</div>
+                    <p class="text-xl font-black italic mb-8 leading-snug">"Abinayan's professionalism and dedication to his craft are exceptional. He consistently delivers high-quality work with attention to detail that sets him apart."</p>
+                    <div class="flex flex-col">
+                        <p class="font-black text-xs uppercase tracking-widest text-orange">— Vinay</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-dim mt-1">Freelance 3D Artist</p>
+                        <p class="text-[9px] font-medium uppercase tracking-tighter text-dim opacity-60">Creative Art Studio</p>
+                    </div>
+                </div>
+                <!-- 4. Santhosh -->
+                <div class="testimonial-card block group">
+                    <div class="text-orange text-4xl mb-6">★★★★★</div>
+                    <p class="text-xl font-black italic mb-8 leading-snug">"Abinayan is the kind that, if he's in your setup and you simply let him do what he does best, he will get you better work, more clients, more money, and probably awards too."</p>
+                    <div class="flex flex-col">
+                        <p class="font-black text-xs uppercase tracking-widest text-orange">— Santhosh J</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-dim mt-1">Freelance Content Strategist</p>
+                        <p class="text-[9px] font-medium uppercase tracking-tighter text-dim opacity-60">Context & Creativity</p>
+                    </div>
+                </div>
+                <!-- Duplicate loop for seamless scroll -->
+                <div class="testimonial-card block group">
+                    <div class="text-orange text-4xl mb-6">★★★★★</div>
+                    <p class="text-xl font-black italic mb-8 leading-snug">"Abinayan's skill level as a video editor is on a completely different level. From a technical and creative standpoint, he's one of the best editors I've worked with"</p>
+                    <div class="flex flex-col">
+                        <p class="font-black text-xs uppercase tracking-widest text-orange">— Prakash Raj S</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-dim mt-1">Senior Video Editor</p>
+                        <p class="text-[9px] font-medium uppercase tracking-tighter text-dim opacity-60">The Infinity Canvas</p>
+                    </div>
+                </div>
+                <div class="testimonial-card block group">
+                    <div class="text-orange text-4xl mb-6">★★★★★</div>
+                    <p class="text-xl font-black italic mb-8 leading-snug">"He quickly understands and edits exactly in the style required. Whenever a video crossed 500K or even 1M views, we'd know it was edited by Abhinayan"</p>
+                    <div class="flex flex-col">
+                        <p class="font-black text-xs uppercase tracking-widest text-orange">— Hephzibah Edwin</p>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-dim mt-1">Agency Owner</p>
+                        <p class="text-[9px] font-medium uppercase tracking-tighter text-dim opacity-60">Chennai's go-to Social Media Marketing Genius</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-6 relative z-10 reveal">
+            <div class="bg-black text-white p-12 md:p-20 rounded-[4rem] grid grid-cols-1 md:grid-cols-3 gap-12 text-center items-center">
+                <div class="flex flex-col items-center"><p class="text-orange font-heading text-8xl md:text-9xl mb-2">50+</p><p class="text-xs font-black uppercase tracking-[0.3em] opacity-40">BRANDS</p></div>
+                <div class="flex flex-col items-center"><p class="text-orange font-heading text-8xl md:text-9xl mb-2">500M+</p><p class="text-xs font-black uppercase tracking-[0.3em] opacity-40">VIEWS</p></div>
+                <div class="flex flex-col items-center"><p class="text-orange font-heading text-8xl md:text-9xl mb-2">300+</p><p class="text-xs font-black uppercase tracking-[0.3em] opacity-40">VIDEOS MADE</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-24 text-center border-t border-white/5 relative z-10 bg-surface/30 backdrop-blur-md">
+        <p class="text-2xl font-black mb-8 uppercase tracking-tighter px-6">Your next video is waiting. Let's make it happen</p>
+        <a href="mailto:abiedits09@gmail.com?subject=Saying Hi!" target="_blank" class="inline-block bg-orange text-white px-10 py-4 rounded-full font-black uppercase text-sm hover:bg-white hover:text-black hover:scale-105 transition-all mb-12 shadow-xl">Contact Me</a>
+        <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-8">
+            <div class="flex gap-8">
+                <a href="https://www.instagram.com/abinayan.s/" target="_blank" class="text-dim hover:text-orange transition-colors text-xs font-black uppercase tracking-widest">Instagram</a>
+                <a href="https://www.linkedin.com/in/abinayan1406/" target="_blank" class="text-dim hover:text-orange transition-colors text-xs font-black uppercase tracking-widest">LinkedIn</a>
+            </div>
+            <span class="hidden md:block text-dim opacity-20">|</span>
+            <span class="text-dim text-xs font-black uppercase tracking-widest">+91 9361952544</span>
+        </div>
+        <p class="text-[10px] uppercase tracking-[0.5em] text-dim opacity-40">© 2026 ABINAYAN SELVARAJ</p>
+    </footer>
+
+    <script>
+        // --- FEEDBACK STACK TOGGLE ---
+        const feedbackContainer = document.getElementById('feedback-trigger');
+        if(feedbackContainer) {
+            feedbackContainer.addEventListener('click', () => {
+                feedbackContainer.classList.toggle('active');
+            });
+        }
+
+        // --- MOUSE FOLLOW GLOW ---
+        const glow = document.getElementById('mouse-glow');
+        document.addEventListener('mousemove', (e) => {
+            if(glow) {
+                glow.style.left = e.clientX + 'px';
+                glow.style.top = e.clientY + 'px';
+            }
+        });
+
+        // --- HERO TILT EFFECT ---
+        const heroContainer = document.getElementById('hero-card-container');
+        const heroCard = document.getElementById('hero-card');
+        if (heroContainer && heroCard) {
+            heroContainer.addEventListener('mousemove', (e) => {
+                const rect = heroContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 15; 
+                const rotateY = (centerX - x) / 15;
+                heroCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+            heroContainer.addEventListener('mouseleave', () => {
+                heroCard.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+            });
+        }
+
+        // --- BTN MAGNET EFFECT ---
+        const magnets = document.querySelectorAll('.btn-magnet');
+        magnets.forEach((m) => {
+            m.addEventListener('mousemove', (e) => {
+                const rect = m.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                m.style.transform = `translate(${x * 0.3}px, ${y * 0.5}px)`;
+            });
+            m.addEventListener('mouseleave', () => { m.style.transform = `translate(0, 0)`; });
+        });
+
+        // --- DRAGGABLE TESTIMONIAL MARQUEE ---
+        const slider = document.getElementById('testimonial-marquee');
+        const content = slider.querySelector('.marquee-content');
+        let isDown = false;
+        let startX;
+        let currentX = 0;
+        let xOffset = 0;
+
+        const getTranslateX = () => {
+            const style = window.getComputedStyle(content);
+            const matrix = new WebKitCSSMatrix(style.transform);
+            return matrix.m41;
+        };
+
+        slider.addEventListener('mousedown', (e) => {
+            isDown = true;
+            slider.classList.add('dragging');
+            content.style.animationPlayState = 'paused';
+            xOffset = getTranslateX();
+            startX = e.pageX - xOffset;
+            content.style.transform = `translateX(${xOffset}px)`;
+            content.style.animation = 'none'; 
+        });
+
+        slider.addEventListener('mouseleave', () => { if (!isDown) return; stopDragging(); });
+        slider.addEventListener('mouseup', () => { stopDragging(); });
+
+        slider.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const x = e.pageX;
+            currentX = x - startX;
+            const contentWidth = content.offsetWidth / 2;
+            if (currentX > 0) currentX -= contentWidth;
+            if (currentX < -contentWidth) currentX += contentWidth;
+            content.style.transform = `translateX(${currentX}px)`;
+        });
+
+        function stopDragging() {
+            isDown = false;
+            slider.classList.remove('dragging');
+            content.style.animation = 'marquee 20s linear infinite';
+            content.style.animationPlayState = 'running';
+        }
+
+        // --- REVEAL ANIMATIONS ---
+        function reveal() {
+            const reveals = document.querySelectorAll(".reveal");
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                const elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        window.addEventListener("load", reveal);
+    </script>
+</body>
+</html>
